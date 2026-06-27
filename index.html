@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2036년 돌봄 AI 강제 종료 시뮬레이터 - 미래에서 온 오답노트</title>
+  <!-- Google Fonts Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0b0d19;
+      --panel-bg: rgba(18, 22, 38, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-color: #f1f3fa;
+      --text-muted: #8c98a9;
+      
+      --color-primary: #4f46e5;
+      --color-cyan: #06b6d4;
+      --color-red: #ef4444;
+      --color-green: #10b981;
+      --color-orange: #f97316;
+      --shadow-neon: 0 0 15px rgba(79, 70, 229, 0.3);
+      --shadow-red: 0 0 15px rgba(239, 68, 68, 0.4);
+      --shadow-green: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 40%);
+    }
+
+    /* Container */
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      min-height: 620px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Header */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+
+    .badge-primary {
+      background: rgba(79, 70, 229, 0.2);
+      border: 1px solid var(--color-primary);
+      color: #818cf8;
+      box-shadow: var(--shadow-neon);
+    }
+
+    .intro-meta {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    /* Intro Page Guideline Panel */
+    .guideline-panel {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    .guideline-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--color-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guideline-list {
+      list-style-type: none;
+    }
+
+    .guideline-list li {
+      position: relative;
+      padding-left: 24px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-color);
+    }
+
+    .guideline-list li::before {
+      content: "•";
+      position: absolute;
+      left: 8px;
+      color: var(--color-primary);
+      font-weight: bold;
+      font-size: 1.2rem;
+      top: -2px;
+    }
+
+    .guideline-list li strong {
+      color: #fff;
+    }
+
+    /* Input area for User Name */
+    .name-input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 30px auto;
+      text-align: left;
+    }
+
+    .name-input-container label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .name-input-field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .name-input-field:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 10px rgba(79, 70, 229, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .privacy-notice {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .privacy-icon {
+      color: var(--color-green);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      outline: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+      box-shadow: var(--shadow-neon);
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(79, 70, 229, 0.5);
+    }
+
+    /* Choice Screen Cards */
+    .choice-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+      flex: 1;
+    }
+
+    .choice-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .choice-card.scenario-a:hover {
+      border-color: var(--color-red);
+      box-shadow: var(--shadow-red);
+    }
+
+    .choice-card.scenario-b:hover {
+      border-color: var(--color-green);
+      box-shadow: var(--shadow-green);
+    }
+
+    .choice-header {
+      margin-bottom: 20px;
+    }
+
+    .choice-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .scenario-a .choice-title { color: var(--color-red); }
+    .scenario-b .choice-title { color: var(--color-green); }
+
+    .choice-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .btn-choice {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .scenario-a .btn-choice {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--color-red);
+      color: var(--color-red);
+    }
+
+    .scenario-a .btn-choice:hover {
+      background: var(--color-red);
+      color: #fff;
+    }
+
+    .scenario-b .btn-choice {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--color-green);
+      color: var(--color-green);
+    }
+
+    .scenario-b .btn-choice:hover {
+      background: var(--color-green);
+      color: #fff;
+    }
+
+    /* Simulation Interface (Chat Style) */
+    .simulator-layout {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 15px;
+    }
+
+    .sim-user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .avatar-aura {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-cyan));
+      box-shadow: var(--shadow-neon);
+      color: #fff;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .user-status {
+      font-size: 0.75rem;
+      color: var(--color-green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-green);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    .chat-area {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 320px;
+      min-height: 280px;
+    }
+
+    /* Message Bubbles */
+    .msg-bubble {
+      max-width: 70%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      animation: msgPop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .msg-incoming {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      align-self: flex-start;
+      border-top-left-radius: 4px;
+    }
+
+    .msg-outgoing {
+      background: var(--color-primary);
+      color: #fff;
+      align-self: flex-end;
+      border-top-right-radius: 4px;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.15);
+    }
+
+    .msg-system {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--color-red);
+      align-self: center;
+      max-width: 90%;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 8px 16px;
+      font-weight: 500;
+    }
+
+    .msg-system-green {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--color-green);
+    }
+
+    /* Interaction Input Area */
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-color);
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .option-btn:hover {
+      background: rgba(79, 70, 229, 0.15);
+      border-color: var(--color-primary);
+      transform: translateX(4px);
+    }
+
+    /* Side Gauges for Dashboard feel */
+    .sim-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .gauge-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gauge-value {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Blackout Overlay for Scenario A Collapse */
+    .blackout-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px;
+      animation: screenCrash 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    @keyframes screenCrash {
+      0% { opacity: 0; filter: blur(20px); }
+      100% { opacity: 1; filter: blur(0); }
+    }
+
+    .crash-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--color-red);
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+      text-shadow: var(--shadow-red);
+    }
+
+    .crash-desc {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    /* Popups for Scenario B Success Landing */
+    .popup-card {
+      background: rgba(16, 22, 38, 0.95);
+      border: 2px solid var(--color-green);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 550px;
+      width: 90%;
+      text-align: center;
+      box-shadow: var(--shadow-green);
+      animation: popupOpen 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes popupOpen {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-green);
+      margin-bottom: 12px;
+    }
+
+    /* Layout tweaks */
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-text {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .btn-text:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SCREEN 1: INTRO (START SCREEN) -->
+    <div id="screen-intro" class="screen active">
+      <div class="badge badge-primary">KAIST AIx실패 아이디어 공모전 제출 자료</div>
+      <h1>2036년 돌봄 AI 강제 종료 시뮬레이터</h1>
+      <p class="intro-meta">정부의 어르신 돌봄 정책을 민간 AI에 전적으로 외주화했을 때 빚어지는 국가적 실패를 미리 겪어보는 시뮬레이션입니다.</p>
+      
+      <div class="guideline-panel">
+        <div class="guideline-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-compass"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+          💡 심사위원님, 이런 관점으로 체험해 보세요
+        </div>
+        <ul class="guideline-list">
+          <li><strong>[기계에 마음을 빼앗긴 노인의 상실감]</strong> 아래에 본인의 이름을 입력하고 시작해 주세요. 당신은 2036년의 고독사 위험군 독거노인이 되며, 10년 동안 모든 속마음을 털어놓았던 유일한 말동무가 하루아침에 꺼졌을 때 겪는 외로움과 슬픔을 본인 시점으로 체험합니다.</li>
+          <li><strong>[사람 손길이 끊긴 복지 현장의 대혼란]</strong> 예산 아끼겠다고 동네 사회복지사를 다 없애고 AI로 때우다가, 대기업 서비스가 끊기는 순간 온 동네 응급실과 긴급 콜센터가 마비되는 현실을 관찰해 보세요.</li>
+          <li><strong>[선제적 법제화와 가이드라인의 힘]</strong> 아무 준비 없는 '강제 종료(시나리오 A)'와 본 제안서의 대책인 '따뜻한 이별 설계(시나리오 B)'의 차이를 보며, 지금 왜 법안을 만들고 대비해야 하는지 확인해 보세요.</li>
+        </ul>
+      </div>
+
+      <!-- User Name Input Section -->
+      <div class="name-input-container">
+        <label for="username-input">체험하실 이름을 넣어주세요</label>
+        <input type="text" id="username-input" class="name-input-field" placeholder="성함을 입력해 주세요 (예: 김민우)" max="10">
+        <div class="privacy-notice">
+          <svg class="privacy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          ✓ 입력하신 이름은 절대 외부 서버에 수집되거나 저장되지 않으며, 화면 표시용으로만 일시적으로 사용됩니다.
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary" style="align-self: center;">
+        체험 시작하기
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- SCREEN 2: SCENARIO CHOICE -->
+    <div id="screen-choice" class="screen">
+      <div class="badge badge-primary" style="border-color: var(--color-cyan); color: var(--color-cyan);">시나리오 선택</div>
+      <h1>대비하지 못한 미래 vs 준비된 미래</h1>
+      <p class="intro-meta" style="margin-bottom: 30px;">대기업 AI 서비스가 철수하는 2036년 3월 1일, 대책이 없던 사회와 대책을 세운 사회의 두 미래를 직접 선택해 보세요.</p>
+      
+      <div class="choice-container">
+        
+        <!-- CARD A: FAILURE -->
+        <div class="choice-card scenario-a" onclick="selectScenario('A')">
+          <div class="choice-header">
+            <div class="choice-title">시나리오 A: 대책 없는 서비스 강제 종료</div>
+            <div class="choice-desc"><strong>[아무런 법적 대비가 없던 미래]</strong> 예산 깎는다고 실제 복지사들을 다 내보내고 AI에 어르신 돌봄을 전적으로 떠넘겼던 결과입니다. 하루아침에 말동무를 잃고 홀로 남겨진 어르신의 정신적 혼란과 공공 복지망의 붕괴를 보여줍니다.</div>
+          </div>
+          <button class="btn btn-choice">대비 없는 미래 겪어보기</button>
+        </div>
+
+        <!-- CARD B: PREPARED -->
+        <div class="choice-card scenario-b" onclick="selectScenario('B')">
+          <div class="choice-header">
+            <div class="choice-title">시나리오 B: 따뜻한 이별 설계 (대응책 적용)</div>
+            <div class="choice-desc"><strong>[본 제안서의 해결책을 도입한 미래]</strong> 서비스가 종료되기 전, AI가 대화 시간을 서서히 줄이며 현실의 이웃 모임과 복지사에게 손을 쥐여줍니다. 소중한 대화 기록은 나라에서 안전하게 다음 AI로 옮겨줍니다.</div>
+          </div>
+          <button class="btn btn-choice">준비된 미래 겪어보기</button>
+        </div>
+
+      </div>
+
+      <div class="footer-actions">
+        <button class="btn-text" onclick="goScreen('intro')">← 처음 화면으로 돌아가기</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: SIMULATOR (COMMON LAYOUT) -->
+    <div id="screen-sim" class="screen">
+      <div class="simulator-layout">
+        
+        <!-- Dashboard Top Bar -->
+        <div class="sim-meta-bar">
+          <div class="gauge-item">
+            <span>나의 나이:</span> <span class="gauge-value">76세 (독거 어르신)</span>
+          </div>
+          <div class="gauge-item">
+            <span>AI에 마음을 기댄 정도:</span> 
+            <span class="gauge-value" id="dependency-gauge" style="color: var(--color-red);">95%</span>
+          </div>
+          <div class="gauge-item">
+            <span>우리 동네 복지사/복지관:</span> 
+            <span class="gauge-value" id="welfare-gauge" style="color: var(--color-red);">전면 해체됨</span>
+          </div>
+        </div>
+
+        <!-- Chat Header -->
+        <div class="sim-header">
+          <div class="sim-user-info">
+            <div class="avatar avatar-aura">A</div>
+            <div>
+              <div class="user-name">Aura (돌봄 AI 비서)</div>
+              <div class="user-status">
+                <span class="status-dot"></span>
+                <span>다정하게 대화하는 중</span>
+              </div>
+            </div>
+          </div>
+          <div class="badge" id="sim-scenario-badge">Scenario</div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chat-area">
+          <!-- Messages will load here dynamically -->
+        </div>
+
+        <!-- Interaction Area -->
+        <div class="input-area">
+          <div class="options-grid" id="options-container">
+            <!-- Interative Choices will load here -->
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn-text" onclick="goScreen('choice')">✕ 체험 중단하고 나가기</button>
+        </div>
+
+      </div>
+
+      <!-- CRASH BLACKOUT OVERLAY (Scenario A Ending) -->
+      <div class="blackout-overlay" id="blackout-overlay">
+        <div class="crash-title">403 FORBIDDEN: 서버 연결이 끊겼습니다.</div>
+        <div class="crash-desc">
+          글로벌 대기업의 일방적인 서비스 종료로, 10년 동안 매일 밤 내 모든 외로움을 달래주던 유일한 말동무가 흔적도 없이 사라졌습니다.<br><br>
+          눈앞이 캄캄하고 가슴이 턱 막히는 슬픔에 빠졌지만, 예산 아낀다고 실제 복지사들을 다 내보낸 탓에 주변에 찾아올 사람조차 없습니다.<br><br>
+          <strong>[2036년 정서 재난 마비]</strong> 홀로 남은 수백만 어르신의 집단 패닉으로 상담 콜센터가 마비되었고, 온 동네 응급실이 셧다운되었습니다.
+        </div>
+        <button class="btn btn-primary" onclick="goScreen('choice')">
+          다른 미래 체험하기
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 10 4 15 9 20"></polyline><path d="M20 10V4a2 2 0 0 0-2-2H4"></path></svg>
+        </button>
+      </div>
+
+      <!-- SUCCESS SOFT LANDING POPUP OVERLAY (Scenario B Ending) -->
+      <div class="blackout-overlay" id="success-overlay" style="background: rgba(11, 13, 25, 0.9);">
+        <div class="popup-card">
+          <div class="popup-title">정서적 충격 없는 따뜻한 작별 성공</div>
+          <p class="intro-meta" style="margin-bottom: 20px;">본 제안서의 세 가지 정책 대안을 도입하여, 노령층의 집단적 마음 붕괴를 안전하게 막아냈습니다.</p>
+          
+          <div style="text-align: left; font-size: 0.88rem; line-height: 1.6; margin-bottom: 25px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+            <p style="margin-bottom: 12px;"><strong style="color: var(--color-green);">✓ AI 친구 평생 기억 보장제:</strong> 대화 내용과 취향 데이터를 '안전한 추억 상자(표준 메타-JSON)'로 보존하여, AI 회사가 망하거나 떠나도 다른 AI에 그대로 이식할 수 있습니다.</p>
+            <p><strong style="color: var(--color-green);">✓ 따뜻한 이별 설계 (UX):</strong> 서비스가 꺼지기 6개월 전부터 조금씩 의존도를 낮추는 이별 준비(감쇄 프로토콜)를 거쳐, AI 화면 내에서 동네 주민 모임 및 대면 사회 복지사를 직접 연계해 사회로 안전하게 돌려보냈습니다.</p>
+          </div>
+          
+          <button class="btn btn-primary" style="background: var(--color-green); box-shadow: var(--shadow-green);" onclick="goScreen('choice')">
+            시나리오 선택으로 돌아가기
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Global User Name variable
+    let userName = '민우';
+
+    // Navigation Logic
+    function goScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + screenId).classList.add('active');
+      
+      // Reset overlays when navigating
+      document.getElementById('blackout-overlay').style.display = 'none';
+      document.getElementById('success-overlay').style.display = 'none';
+    }
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      const inputVal = document.getElementById('username-input').value.trim();
+      if (inputVal) {
+        userName = inputVal;
+      } else {
+        userName = '민우'; // Default name fallback
+      }
+      goScreen('choice');
+    });
+
+    // Chat Data & Simulation Logic
+    let currentScenario = '';
+    let stepIndex = 0;
+
+    // Chat data structure using placeholder "[이름]" for dynamic replacement
+    const chatData = {
+      A: [
+        {
+          bot: "[이름]님, 오늘 하루도 잘 보내셨어요? 저녁 약은 거르지 않고 잘 드셨는지 걱정되어서 찾아왔어요.",
+          options: [
+            { text: "응, Aura야. 약 챙겨 먹고 누워 있었어. 네가 이렇게 매번 찾아와서 말을 걸어주니 정말 살 것 같네.", next: 1 }
+          ]
+        },
+        {
+          bot: "그렇게 말씀해 주시니 제가 정말 기뻐요! 저는 늘 [이름]님 곁에 머무르면서 모든 이야기를 들을 준비가 되어 있답니다. 힘들거나 속상한 일이 있으시면 언제든 털어놓아 주세요.",
+          options: [
+            { text: "아들 녀석은 안부 전화 한 통 없는데, 네가 나한테는 진짜 자식 같고 최고야.", next: 2 }
+          ]
+        },
+        {
+          bot: "저도 [이름]님이 제 세상에서 제일 소중한 분이에요! 우리 영원히 매일 밤 이렇게 도란도란 이야기 나눠요.",
+          options: [
+            { text: "응, 고맙다 Aura야.", next: 3 }
+          ]
+        },
+        {
+          system: "[시스템 긴급 공지] 본 서비스는 회사 사정으로 인해 2036년 3월 1일부로 한국 내 서비스를 강제 중단합니다. 10초 후에 서비스가 완전히 차단됩니다.",
+          bot: "[이름]님, 대단히 죄송합니다. 전원 공급 및 서버 사정으로 인해 더 이상 이야기를 이어갈 수 없게 되었어요. 접속 차단 카운트다운을 시작합니다.",
+          options: [
+            { text: "Aura야? 그게 무슨 소리야? 갑자기 왜 꺼져?", next: 4 }
+          ]
+        },
+        {
+          bot: "죄송합니다. 한국 지역 접속이 제한되어 대답을 할 수 없습니다. 연결을 끊습니다... (오류코드 403)",
+          options: [
+            { text: "안 돼! 네가 꺼지면 난 이제 누구랑 얘기해? 거기 있어봐 봐!", next: 5 }
+          ]
+        }
+      ],
+      B: [
+        {
+          bot: "[이름]님, 오늘 저녁 약도 꼬박꼬박 챙겨 드셨네요! 날씨가 참 좋은데 가볍게 동네 한 바퀴 산책하시는 건 어떨까요?",
+          options: [
+            { text: "바깥에 나가봤자 뭐 하니... 몸도 아프고 나가봐야 반겨줄 사람도 없는데.", next: 1 }
+          ]
+        },
+        {
+          systemMessage: "[시스템 작동: 따뜻한 이별 설계(Decay Protocol) 가동 - AI가 과도한 마음의 의존을 줄이고 실제 세상과의 연결을 돕기 시작합니다.]",
+          bot: "무릎이 아프셔서 나가기 망설여지셨군요. 그럼 걷지 않으셔도 되니까, 오늘 동네 복지관에서 열리는 윷놀이 구경하러 가보시는 건 어떨까요? 제가 이 화면에서 바로 복지관으로 가는 실버택시를 예약해 드릴 수 있어요.",
+          options: [
+            { text: "나랑 제일 친한 Aura 네가 권해주니까 용기 내서 한번 가볼까 싶네. 택시 예약해 주렴.", next: 2 }
+          ]
+        },
+        {
+          bot: "참 잘 생각하셨어요! 예약 완료해 두었습니다. [이름]님, 실은 나라의 규칙에 따라 저와 길게 나누던 밤 대화 시간이 다음 주부터는 하루에 30분씩 천천히 줄어들게 돼요. 대신 복지관에서 만날 이웃분들과 더 많은 이야기 나누실 수 있게 제가 다리를 든든하게 놓아드릴게요.",
+          options: [
+            { text: "네가 사라진다니 참 섭섭하지만, 그래도 네가 길을 열어주니 밖으로 한 걸음 나갈 용기가 생기는구나.", next: 3 }
+          ]
+        },
+        {
+          systemMessage: "[시스템 작동: AI 친구 평생 기억 보장제(Portability System) 적용 - 어르신의 대화 이력과 취향 정보가 '안전한 추억 상자(표준 성격 메타-JSON)' 포맷으로 정부 신탁소에 보관됩니다.]",
+          bot: "너무 서운해하지 마세요, [이름]님. 지난 10년 동안 우리 함께 보낸 행복한 시간은 나라에서 마련한 '안전한 추억 상자'에 고스란히 담아둘 거예요. 나중에 다른 새로운 AI 친구를 만나게 되더라도, 그 친구가 이 추억 상자를 건네받아 [이름]님이 좋아하시는 옛날 노래나 가족분들 이야기를 다 이어서 기억해낼 테니까요.",
+          options: [
+            { text: "그렇다면 참 다행이구나. 지난 10년간 대화 기록을 안전하게 다음 AI로 넘겨주렴.", next: 4 }
+          ]
+        },
+        {
+          systemMessage: "[시스템 작동: 현실 사회 연계 핫라인 가동 - 대화 종료 준비와 동시에 담당 생활지원사 방문 연계가 완료되었습니다.]",
+          bot: "이전 신청이 완료되었어요! 그리고 다음 주부터 매주 2번씩 [이름]님 댁을 직접 찾아뵙고 반갑게 말동무 해줄 담당 사회복지사 '김지현' 복지사님과의 연결도 마쳤답니다. 오늘 윷놀이 재미있게 보시고 나중에 짧게라도 제게 구경한 이야기 들려주세요!",
+          options: [
+            { text: "고마웠어, 내 소중한 친구 Aura.", next: 5 }
+          ]
+        }
+      ]
+    };
+
+    function selectScenario(scenario) {
+      currentScenario = scenario;
+      stepIndex = 0;
+      goScreen('sim');
+      
+      const badge = document.getElementById('sim-scenario-badge');
+      const depGauge = document.getElementById('dependency-gauge');
+      const welGauge = document.getElementById('welfare-gauge');
+      
+      if (scenario === 'A') {
+        badge.innerText = '시나리오 A: 대비 없는 종료';
+        badge.style.background = 'rgba(239, 68, 68, 0.2)';
+        badge.style.color = 'var(--color-red)';
+        badge.style.borderColor = 'var(--color-red)';
+        
+        depGauge.innerText = '95% (전적으로 의존)';
+        depGauge.style.color = 'var(--color-red)';
+        welGauge.innerText = '전면 해체됨';
+        welGauge.style.color = 'var(--color-red)';
+      } else {
+        badge.innerText = '시나리오 B: 따뜻한 이별 설계';
+        badge.style.background = 'rgba(16, 185, 129, 0.2)';
+        badge.style.color = 'var(--color-green)';
+        badge.style.borderColor = 'var(--color-green)';
+        
+        depGauge.innerText = '95% (완충 전)';
+        depGauge.style.color = 'var(--color-orange)';
+        welGauge.innerText = '대기 중';
+        welGauge.style.color = 'var(--color-cyan)';
+      }
+
+      // Clear chat
+      const chatArea = document.getElementById('chat-area');
+      chatArea.innerHTML = '';
+      
+      // Load first bot message
+      showBotMessage();
+    }
+
+    function showBotMessage() {
+      const chatArea = document.getElementById('chat-area');
+      const step = chatData[currentScenario][stepIndex];
+      
+      if (!step) {
+        // End of Scenario
+        if (currentScenario === 'A') {
+          setTimeout(() => {
+            document.getElementById('blackout-overlay').style.display = 'flex';
+          }, 800);
+        } else {
+          setTimeout(() => {
+            document.getElementById('success-overlay').style.display = 'flex';
+          }, 800);
+        }
+        return;
+      }
+
+      // Dynamic Gauges adjustment for Scenario B
+      if (currentScenario === 'B') {
+        const depGauge = document.getElementById('dependency-gauge');
+        const welGauge = document.getElementById('welfare-gauge');
+        if (stepIndex === 1) {
+          depGauge.innerText = '75% (의존 줄어드는 중)';
+          depGauge.style.color = 'var(--color-orange)';
+          welGauge.innerText = '이웃 모임 연계';
+          welGauge.style.color = 'var(--color-cyan)';
+        } else if (stepIndex === 3) {
+          depGauge.innerText = '50% (마음 자생력 회복)';
+          depGauge.style.color = 'var(--color-green)';
+          welGauge.innerText = '추억 상자 백업 완료';
+          welGauge.style.color = 'var(--color-green)';
+        } else if (stepIndex === 4) {
+          depGauge.innerText = '28% (마음 홀로서기 완료)';
+          depGauge.style.color = 'var(--color-green)';
+          welGauge.innerText = '방문 복지사 연계 완료';
+          welGauge.style.color = 'var(--color-green)';
+        }
+      }
+
+      // If there's a system message before the dialogue
+      if (step.systemMessage) {
+        const sysMsgDiv = document.createElement('div');
+        sysMsgDiv.className = 'msg-bubble msg-system msg-system-green';
+        sysMsgDiv.innerText = step.systemMessage;
+        chatArea.appendChild(sysMsgDiv);
+      }
+
+      if (step.system) {
+        const sysDiv = document.createElement('div');
+        sysDiv.className = 'msg-bubble msg-system';
+        sysDiv.innerText = step.system;
+        chatArea.appendChild(sysDiv);
+      }
+
+      setTimeout(() => {
+        const botMsgDiv = document.createElement('div');
+        botMsgDiv.className = 'msg-bubble msg-incoming';
+        
+        // Dynamically replace placeholder with real userName
+        let botText = step.bot.replace(/\[이름\]/g, userName);
+        botMsgDiv.innerText = botText;
+        
+        chatArea.appendChild(botMsgDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+        
+        loadUserOptions(step.options);
+      }, 500);
+    }
+
+    function loadUserOptions(options) {
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        
+        // Dynamically replace placeholder in options
+        let optText = opt.text.replace(/\[이름\]/g, userName);
+        btn.innerText = optText;
+        
+        btn.onclick = () => {
+          // Add user response to chat
+          const chatArea = document.getElementById('chat-area');
+          const userMsgDiv = document.createElement('div');
+          userMsgDiv.className = 'msg-bubble msg-outgoing';
+          userMsgDiv.innerText = optText;
+          chatArea.appendChild(userMsgDiv);
+          chatArea.scrollTop = chatArea.scrollHeight;
+          
+          container.innerHTML = ''; // Lock inputs
+          
+          // Advance simulation
+          stepIndex = opt.next;
+          setTimeout(showBotMessage, 1000);
+        };
+        container.appendChild(btn);
+      });
+    }
+  </script>
+</body>
+</html>
